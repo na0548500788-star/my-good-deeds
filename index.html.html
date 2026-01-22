@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>עשרה מעשים טובים - המהדורה המוגבלת</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap');
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        #motivation-header {
+            font-size: 1.3rem;
+            color: #1a5f7a;
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-right: 6px solid #1565c0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ced4da;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        button {
+            padding: 15px 25px;
+            background: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        ul { list-style: none; padding: 0; text-align: right; }
+        li { 
+            background: #f8f9fa; 
+            padding: 12px 15px; 
+            border-radius: 8px;
+            margin-bottom: 8px; 
+            border-right: 4px solid #1565c0;
+            font-size: 1.1rem;
+        }
+
+        /* מסך סיום עוצמתי */
+        #success-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+            color: white;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        #success-overlay h1 { font-size: 5rem; margin: 0; text-shadow: 2px 2px 10px rgba(0,0,0,0.3); }
+        #success-overlay h2 { font-size: 2.5rem; margin-top: 10px; color: #a5d6a7; }
+        #success-overlay p { font-size: 1.8rem; max-width: 900px; line-height: 1.6; margin-top: 40px; font-style: italic; }
+        
+        .restart-btn {
+            margin-top: 50px;
+            background: white;
+            color: #1b5e20;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-box">
+    <div id="motivation-header">"התחל להוסיף אור..."</div>
+    
+    <div class="input-group" id="input-container">
+        <input type="text" id="userInput" placeholder="כתוב כאן מעשה טוב...">
+        <button onclick="addDeed()">הוסף</button>
+    </div>
+
+    <ul id="deedsList"></ul>
+    <div style="margin-top: 20px; font-weight: bold; color: #666;">
+        מעשים שנאספו: <span id="counter">0</span> מתוך 10
+    </div>
+</div>
+
+<div id="success-overlay">
+    <h1>כל הכבוד!</h1>
+    <h2>אתה עשר! 🌟</h2>
+    <p id="final-wisdom"></p>
+    <button class="restart-btn" onclick="location.reload()">התחל יום חדש של חסד</button>
+</div>
+
+<script>
+    // מאגר משפטי מוטיבציה לכותרת (מתחלפים בכל הוספה)
+    const headerQuotes = [
+        "מצווה גוררת מצווה (פרקי אבות)",
+        "הווי דן את כל האדם לכף זכות (יהושע בן פרחיה)",
+        "עולם חסד יבנה (תהילים)",
+        "אמור מעט ועשה הרבה (שמאי)",
+        "טוב עין הוא יבורך (משלי)",
+        "בכל דרכיך דעהו (משלי)",
+        "הכל הולך אחר החיתום (חז\"ל)",
+        "איזהו גיבור? הכובש את יצרו (אבות)",
+        "צדקה תציל ממוות (משלי)",
+        "ואהבת לרעך כמוך (רבי עקיבא)"
+    ];
+
+    // מאגר משפטי חיזוק למסך הסיום (אחד אקראי ליום)
+    const finalWisdoms = [
+        "\"מעט מן האור דוחה הרבה מן החושך\" - דע שכל מעשה שלך היום הפיץ אור עצום בעולם.",
+        "\"אם אתה מאמין שיכולים לקלקל, תאמין שיכולים לתקן\" - היום בנית ותיקנת עולמות.",
+        "\"לפום צערא אגרא\" - השכר הוא לפי המאמץ. אשריך שהתאמצת להגיע לעשרה מעשים!",
+        "\"אין ייאוש בעולם כלל\" - כל מעשה טוב הוא ניצחון של הרוח. המשך תמיד קדימה.",
+        "\"כל המציל נפש אחת... כאילו הציל עולם מלא\" - המעשים שלך היום נגעו בנשמות רבות.",
+        "\"יפה שעה אחת בתשובה ומעשים טובים בעולם הזה מכל חיי העולם הבא\" - ניצלת את היום בצורה הטובה ביותר."
+    ];
+
+    let usedHeaderIndexes = [];
+
+    function addDeed() {
+        const input = document.getElementById('userInput');
+        const list = document.getElementById('deedsList');
+        const currentCount = list.children.length;
+
+        if (input.value.trim() === "" || currentCount >= 10) return;
+
+        // הוספת הפריט לרשימה
+        const li = document.createElement('li');
+        li.textContent = (currentCount + 1) + ". " + input.value;
+        list.appendChild(li);
+        input.value = "";
+
+        const newCount = list.children.length;
+        document.getElementById('counter').innerText = newCount;
+
+        if (newCount < 10) {
+            updateHeader();
+        } else {
+            showFinalScreen();
+        }
+    }
+
+    function updateHeader() {
+        // מציאת אינדקס שלא היה בשימוש
+        let randomIndex;
+        do {
+            randomIndex = Math.floor(Math.random() * headerQuotes.length);
+        } while (usedHeaderIndexes.includes(randomIndex) && usedHeaderIndexes.length < headerQuotes.length);
+
+        usedHeaderIndexes.push(randomIndex);
+        document.getElementById('motivation-header').innerText = headerQuotes[randomIndex];
+    }
+
+    function showFinalScreen() {
+        // בחירת משפט סיום אקראי
+        const randomFinal = finalWisdoms[Math.floor(Math.random() * finalWisdoms.length)];
+        document.getElementById('final-wisdom').innerText = randomFinal;
+        
+        setTimeout(() => {
+            document.getElementById('success-overlay').style.display = 'flex';
+        }, 400);
+    }
+
+    // מאפשר לחיצה על אנטר
+    document.getElementById('userInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addDeed();
+    });
+
+    // הצגת משפט ראשון בטעינה
+    updateHeader();
+</script>
+
+</body>
+</html>
